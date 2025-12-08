@@ -21,7 +21,7 @@ export async function createBlog(data: {
 
 	const supabase = await createSupabaseServerClient();
 	const blogResult = await supabase
-		.from("blog")
+		.from("govtblog")
 		.insert(data)
 		.single();
 
@@ -179,7 +179,7 @@ export async function readmodulescourse(id: string) {
 export async function readBlog() {
 	const supabase = await createSupabaseServerClient();
 	return supabase
-		.from("blog")
+		.from("govtblog")
 		.select("*")
 		.eq("status", true)
 		.range(0, 7)
@@ -199,7 +199,7 @@ export async function readchapter() {
 export async function readmoreblog() {
 	const supabase = await createSupabaseServerClient();
 	return supabase
-		.from("blog")
+		.from("govtblog")
 		.select("*")
 		.eq("status", true)
 		.range(0, 35)
@@ -225,7 +225,7 @@ export async function readBlogAdmin() {
 
 
 	return supabase
-		.from("blog")
+		.from("govtblog")
 		.select("*")
 		.eq('author', id || " " )
 		.order("created_at", { ascending: true });
@@ -247,17 +247,17 @@ export async function Coursebyadmin() {
 
 export async function readBlogById(blogId: number) {
 	const supabase = await createSupabaseServerClient();
-	return supabase.from("blog").select("*").eq("id", blogId).single();
+	return supabase.from("govtblog").select("*").eq("id", blogId).single();
 }
 export async function readBlogIds() {
 	const supabase = await createSupabaseServerClient();
-	return supabase.from("blog").select("id");
+	return supabase.from("govtblog").select("id");
 }
 
 export async function readBlogDeatailById(id : string) {
 	const supabase = await createSupabaseServerClient();
 	return await supabase
-		.from("blog")
+		.from("govtblog")
 		.select("*")
 		.eq("slug", id)
 		.single();
