@@ -13,6 +13,43 @@
 		title: string | null
 };
 
+   export type INews = {
+		author: string 
+		created_at: string
+		id: string
+		image: string 
+		news_link: string 
+		title: string
+		status: string
+   }
+
+    export type ILink = {
+		author: string 
+		created_at: string
+		id: string
+		image: string 
+		link: string 
+		title: string
+		status: string
+   }
+
+
+   
+
+    export type IJob = {
+		author: string 
+		created_at: string
+		id: string
+		image: string 
+		job_link: string 
+		title: string
+		status: string
+   }
+
+
+   
+	
+
 
 export type IBlogDetial = {
 	created_at: string;

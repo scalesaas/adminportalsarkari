@@ -75,6 +75,7 @@ function ModuleForm({ id }: Props) {
 
     try {
       const result = await createModule(formData);
+      console.log("Module created:", result);
       
       toast({
         title: "Success! 🎉",

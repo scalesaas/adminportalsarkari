@@ -10,7 +10,7 @@ import { IBlogDetial } from "@/lib/types";
 import { BlogFormSchemaType } from "../schema";
 import dynamic from "next/dynamic";
 import { onUploadImageAction } from "./feats/file/actions/image-upload.action";
-import { Copy, Check, Upload, X, Plus } from 'lucide-react';
+import { Copy, Check, Upload, X, Plus, Bot, Sparkles, FileUp, Link as LinkIcon } from 'lucide-react';
 import Footer from "@/components/Footer";
 import ImageGallery from "./ImageGallery";
 import { 
@@ -64,6 +64,13 @@ export default function BlogForm({ onHandleSubmit, defaultBlog }: BlogFormProps)
   const [showImageGallery, setShowImageGallery] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
+  // --- AI Feature States ---
+  const [showAiModal, setShowAiModal] = useState(false);
+  const [aiInputType, setAiInputType] = useState<'url' | 'pdf'>('url');
+  const [aiUrl, setAiUrl] = useState('');
+  const [aiFile, setAiFile] = useState<File | null>(null);
+  const [isAiLoading, setIsAiLoading] = useState(false);
+
   const user = useUser((state) => state.user);
 
   const form = useForm<BlogFormSchemaType>({
@@ -113,6 +120,66 @@ export default function BlogForm({ onHandleSubmit, defaultBlog }: BlogFormProps)
       form.setValue("created_at", new Date().toISOString().slice(0, 16));
     }
   }, [form.getValues().title, user?.id, form]);
+
+  // --- AI Handler ---
+  const handleAiSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (aiInputType === 'url' && !aiUrl) return;
+    if (aiInputType === 'pdf' && !aiFile) return;
+
+    setIsAiLoading(true);
+
+    try {
+      const formData = new FormData();
+      formData.append('type', aiInputType);
+      
+      if (aiInputType === 'url') {
+        formData.append('url', aiUrl);
+      } else if (aiFile) {
+        formData.append('file', aiFile);
+      }
+
+      // Replace this URL with your actual custom API endpoint
+      const response = await fetch('/api/your-custom-ai-endpoint', {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to fetch AI content");
+      }
+
+      const data = await response.json();      
+      // Assuming api returns { markdown: "string" }
+      // We append or replace content. Here we replace content or append to end.
+      // Current logic: Replace content so user can edit newly generated stuff.
+      if (data?.markdown) {
+        const currentContent = form.getValues("content");
+        // Option A: Append
+        // form.setValue("content", currentContent + "\n\n" + data.markdown);
+        
+        // Option B: Replace (Clean slate) - Using this based on "copy that markdown in editor"
+        form.setValue("content", data.markdown);
+        
+        setShowAiModal(false);
+        // Reset states
+        setAiUrl('');
+        setAiFile(null);
+      }
+
+    } catch (error) {
+      console.error("AI Generation Error:", error);
+      alert("Failed to generate content. Please check console.");
+    } finally {
+      setIsAiLoading(false);
+    }
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      setAiFile(e.target.files[0]);
+    }
+  };
 
   const formStatus = form.formState.isValid ? "Ready" : "Invalid";
   const wordCount = form.getValues().content?.length || 0;
@@ -166,6 +233,18 @@ export default function BlogForm({ onHandleSubmit, defaultBlog }: BlogFormProps)
           </div>
            
           <div className="flex items-center gap-2">
+            {/* Build With AI Button */}
+            <Button
+              type="button"
+              onClick={() => setShowAiModal(true)}
+              variant="outline"
+              size="sm"
+              className="text-purple-700 border-purple-300 bg-purple-50 hover:bg-purple-100 hover:text-purple-800"
+            >
+              <Bot className="w-4 h-4 mr-2" />
+              Build with AI
+            </Button>
+
             <Button
               type="button"
               onClick={() => setShowImageGallery(!showImageGallery)}
@@ -478,6 +557,110 @@ export default function BlogForm({ onHandleSubmit, defaultBlog }: BlogFormProps)
           </div>
         </div>
       </Form>
+
+      {/* Build With AI Modal */}
+      {showAiModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-lg max-w-lg w-full overflow-hidden shadow-2xl animate-in fade-in zoom-in duration-200">
+            {/* Modal Header */}
+            <div className="bg-purple-50 px-6 py-4 border-b border-purple-100 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <Sparkles className="w-5 h-5 text-purple-600" />
+                <h2 className="text-lg font-semibold text-gray-800">Build with AI</h2>
+              </div>
+              <button
+                onClick={() => setShowAiModal(false)}
+                className="text-gray-500 hover:text-gray-700 transition-colors p-2 hover:bg-gray-200 rounded-full"
+                disabled={isAiLoading}
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            
+            {/* Modal Content */}
+            <div className="p-6">
+               <p className="text-sm text-gray-600 mb-4">
+                 Provide a source, and our AI will generate the blog content for you.
+               </p>
+
+               {/* Tabs */}
+               <div className="flex gap-2 mb-6 bg-gray-100 p-1 rounded-lg">
+                 <button
+                   onClick={() => setAiInputType('url')}
+                   className={`flex-1 flex items-center justify-center gap-2 py-2 text-sm font-medium rounded-md transition-all ${
+                     aiInputType === 'url' ? 'bg-white text-purple-700 shadow-sm' : 'text-gray-600 hover:text-gray-800'
+                   }`}
+                 >
+                   <LinkIcon className="w-4 h-4" />
+                   Website URL
+                 </button>
+                 <button
+                   onClick={() => setAiInputType('pdf')}
+                   className={`flex-1 flex items-center justify-center gap-2 py-2 text-sm font-medium rounded-md transition-all ${
+                     aiInputType === 'pdf' ? 'bg-white text-purple-700 shadow-sm' : 'text-gray-600 hover:text-gray-800'
+                   }`}
+                 >
+                   <FileUp className="w-4 h-4" />
+                   PDF Document
+                 </button>
+               </div>
+
+               <form onSubmit={handleAiSubmit} className="space-y-4">
+                 {aiInputType === 'url' ? (
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium text-gray-700">Page URL</label>
+                      <Input 
+                        placeholder="https://example.com/article"
+                        value={aiUrl}
+                        onChange={(e) => setAiUrl(e.target.value)}
+                        className="w-full"
+                        required
+                      />
+                    </div>
+                 ) : (
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium text-gray-700">Upload PDF</label>
+                      <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 flex flex-col items-center justify-center text-center hover:bg-gray-50 transition-colors cursor-pointer relative">
+                        <Input 
+                          type="file" 
+                          accept=".pdf"
+                          onChange={handleFileChange}
+                          className="absolute inset-0 opacity-0 cursor-pointer"
+                          required
+                        />
+                        <FileUp className="w-8 h-8 text-gray-400 mb-2" />
+                        <span className="text-sm text-gray-600">
+                          {aiFile ? aiFile.name : "Click to upload or drag and drop"}
+                        </span>
+                        <span className="text-xs text-gray-400 mt-1">PDF files only</span>
+                      </div>
+                    </div>
+                 )}
+
+                 <div className="pt-2">
+                   <Button 
+                     type="submit" 
+                     className="w-full bg-purple-600 hover:bg-purple-700 text-white"
+                     disabled={isAiLoading}
+                   >
+                     {isAiLoading ? (
+                       <>
+                         <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                         Generating Content...
+                       </>
+                     ) : (
+                       <>
+                         <Bot className="w-4 h-4 mr-2" />
+                         Generate Markdown
+                       </>
+                     )}
+                   </Button>
+                 </div>
+               </form>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Image Gallery Modal */}
       {showImageGallery && (

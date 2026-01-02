@@ -27,6 +27,110 @@ export async function createBlog(data: {
 
     return blogResult;
 }
+export async function createNews(data: {
+	title: string;
+	image: string;
+	author:string;
+	news_link: string;
+	status: string;
+	created_at: string;
+	
+}) {
+
+	const supabase = await createSupabaseServerClient();
+	const NewsResult = await supabase
+		.from("news_links")
+		.insert(data)
+		.single();
+
+    return NewsResult;
+}
+
+
+export async function createLinks(data: {
+	title: string;
+	image: string;
+	author:string;
+	link: string;
+	status: string;
+	created_at: string;
+	
+}) {
+
+	const supabase = await createSupabaseServerClient();
+	const LinkssResult = await supabase
+		.from("links")
+		.insert(data)
+		.single();
+
+    return LinkssResult;
+}
+
+export async function createJob(data: {
+	title: string;
+	image: string;
+	author:string;
+	job_link: string;
+	status: string;
+	created_at: string;
+	
+}) {
+
+	const supabase = await createSupabaseServerClient();
+	const jobResult = await supabase
+		.from("jobs_links")
+		.insert(data)
+		.single();
+
+    return jobResult;
+}
+
+export type CreateExamData = {
+  title: string;
+  slug: string; // e.g., "jee-mains-2025"
+  icon_url: string;
+  category: string; // e.g., "Engineering"
+  short_description: string;
+  
+  // Dates (passed as YYYY-MM-DD strings)
+  exam_date?: string | null;
+  application_start_date?: string | null;
+  application_end_date?: string | null;
+  
+  // Links
+  official_website_url?: string | null;
+  syllabus_pdf_url?: string | null;
+  roadmap_video_url?: string | null;
+
+  // JSON Arrays (The rich data)
+  youtube_channels?: any[]; 
+  premium_courses?: any[];
+  study_materials?: any[];
+  
+  is_active?: boolean;
+};
+
+export async function createExam(data: CreateExamData) {
+  const supabase = await createSupabaseServerClient();
+
+  const result = await supabase
+    .from("exams")
+    .insert({
+      ...data,
+      created_at: new Date().toISOString(), // Standard UTC timestamp
+      updated_at: new Date().toISOString(),
+    })
+    .select()
+    .single();
+
+  if (!result.error) {
+    // Refresh the pages so the new exam appears immediately
+    revalidatePath("/exams");
+    revalidatePath("/"); 
+  }
+
+  return result;
+}
 
 export async function adddidigitalproduct(data: {
 	product_title: string,
@@ -130,6 +234,7 @@ export async function createModule(data: {
 		.from("modules")
 		.insert(data)
 		.single();
+		console.log(blogResult)
 	revalidatePath("/dashbaord/course/build");	
     return blogResult;
 }
@@ -164,6 +269,7 @@ export async function readCatogries() {
 		.select("*")
 		.order("created_at", { ascending: true });
 }
+
 export async function readmodulescourse(id: string) {
 	await new Promise((resolve) => setTimeout(resolve, 2000));
 	const supabase = await createSupabaseServerClient();
@@ -232,6 +338,48 @@ export async function readBlogAdmin() {
 		
 }
 
+
+export async function readJobByAdmin() {
+	await new Promise((resolve) => setTimeout(resolve, 2000));
+
+	const supabase = await createSupabaseServerClient();
+	const { data: { user } } = await supabase.auth.getUser()
+	const id = user?.id
+	return supabase
+		.from("jobs_links")
+		.select("*")
+		.eq('author', id || " " )
+		.order("created_at", { ascending: true });
+		
+}
+
+export async function readlinksByAdmin() {
+	await new Promise((resolve) => setTimeout(resolve, 2000));
+
+	const supabase = await createSupabaseServerClient();
+	const { data: { user } } = await supabase.auth.getUser()
+	const id = user?.id
+	return supabase
+		.from("links")
+		.select("*")
+		.eq('author', id || " " )
+		.order("created_at", { ascending: true });
+		
+}
+export async function readnewsbyadmin() {
+	await new Promise((resolve) => setTimeout(resolve, 2000));
+
+	const supabase = await createSupabaseServerClient();
+	const { data: { user } } = await supabase.auth.getUser()
+	const id = user?.id
+	return supabase
+		.from("news_links")
+		.select("*")
+		.eq('author', id || " " )
+		.order("created_at", { ascending: true });
+		
+}
+
 export async function Coursebyadmin() {
 	await new Promise((resolve) => setTimeout(resolve, 2000));
 
@@ -240,7 +388,7 @@ export async function Coursebyadmin() {
 	return supabase
 		.from("course")
 		.select("*")
-		.eq('instructor', '5023e815-5c4a-4cfe-8607-18c263d0fbe3' )
+		.eq('instructor', '8264f667-b643-4fdb-bfdc-8ce0982d3aff' )
 		.order("created_at", { ascending: true });
 		
 }
@@ -320,7 +468,7 @@ export async function updateBlogDetail(
 ) {
 	const supabase = await createSupabaseServerClient();
 	const resultBlog = await supabase
-		.from("blog")
+		.from("govtblog")
 		.update(data)
 		.eq("id", id);
 	if (resultBlog) {
@@ -381,6 +529,41 @@ export async function deleteBlogById(blogId: string) {
 	revalidatePath("/blog/" + blogId);	
 	return JSON.stringify(result);
 }
+
+export async function deleteJobById(Jobid: string) {
+	console.log("deleting blog post")
+	const supabase = await createSupabaseServerClient();
+	const result = await supabase.from("jobs_links").delete().eq("id", Jobid);
+	console.log(result);
+	revalidatePath(DASHBOARD);
+	revalidatePath("/blog/" + Jobid);	
+	return JSON.stringify(result);
+}
+
+
+export async function deletelinkById(linkid: string) {
+	console.log("deleting blog post")
+	const supabase = await createSupabaseServerClient();
+	const result = await supabase.from("links").delete().eq("id", linkid);
+	console.log(result);
+	revalidatePath(DASHBOARD);
+	revalidatePath("/blog/" + linkid);	
+	return JSON.stringify(result);
+}
+
+
+
+
+export async function deleteNewsbyid(newsid: string) {
+	console.log("deleting blog post")
+	const supabase = await createSupabaseServerClient();
+	const result = await supabase.from("news_links").delete().eq("id", newsid);
+	console.log(result);
+	revalidatePath(DASHBOARD);
+	revalidatePath("/blog/" + newsid);	
+	return JSON.stringify(result);
+}
+
 export async function deleteCoursebyid(course_id: string) {
 	const supabase = await createSupabaseServerClient();
 	const result = await supabase.from("course").delete().eq("id", course_id);

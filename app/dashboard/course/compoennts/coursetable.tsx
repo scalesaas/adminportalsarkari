@@ -3,8 +3,6 @@ import { EyeOpenIcon, Pencil1Icon, TrashIcon } from "@radix-ui/react-icons";
 import { BsBuilding } from "react-icons/bs";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { IBlog } from "@/lib/types";
-import SwitchForm from "./SwitchForm";
 import DeleteAlert from "./DeleteAlert";
 import { Coursebyadmin, updateBlogById } from "@/lib/actions/blog";
 

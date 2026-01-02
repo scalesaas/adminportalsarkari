@@ -1,5 +1,5 @@
 import { boolean } from "zod";
-import { IBlogDetial , Icourse, IchapterDetails, IcourseSubmit } from "./types";
+import { IBlogDetial , Icourse, IchapterDetails, IcourseSubmit , INews , IJob, ILink} from "./types";
 import { Coments } from "./types";
 export const blogDeafultValue = `
 ## Serendipity Chronicles: Tales from a Random Blog
@@ -91,6 +91,62 @@ export const defaultBlog: IBlogDetial = {
 	author: "",
 
 };
+
+export const defaultnews: INews = {
+	id: " ",
+	created_at: "",
+	image: "",
+	title: "",
+	status: "",
+	author: "",
+	news_link: ""
+
+}
+export const defaultjob: IJob = {
+	id: " ",
+	created_at: "",
+	image: "",
+	title: "",
+	status: "",
+	author: "",
+	job_link: ""
+
+}
+
+export const defaultExam = {
+    title: "",
+    slug: "",
+    icon_url: "",
+    short_description: "",
+    category: "Other", // Default value for the select dropdown
+    exam_date: "",
+    application_start_date: "",
+    application_end_date: "",
+    official_website_url: "",
+    syllabus_pdf_url: "",
+    roadmap_video_url: "",
+    author: "",
+    created_at: "",
+    
+    // Initialize JSON arrays as empty if you plan to add them later
+    youtube_channels: [], 
+    premium_courses: [],
+    study_materials: []
+};
+
+export const defaultlink: ILink = {
+	id: " ",
+	created_at: "",
+	image: "",
+	title: "",
+	status: "",
+	author: "",
+	link: ""
+
+}
+
+
+
 export const defaultlesson: IchapterDetails = {
 	catagory_id: 1,
 	chapter_name: "",

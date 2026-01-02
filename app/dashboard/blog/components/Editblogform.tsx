@@ -122,8 +122,8 @@ export default function BlogForm({ onblogsubmit, defaultBlog }: BlogFormProps) {
 
   useEffect(() => {
     if (form.getValues().title && user?.id) {
-      const slug = slugify(form.getValues().title, { lower: true }) + user?.id;
-      form.setValue("slug", slug);
+      // const slug = slugify(form.getValues().title, { lower: true }) + user?.id;
+      // form.setValue("slug", slug);
       form.setValue("meta_title", form.getValues().title);
       form.setValue("author", user?.id);
       form.setValue("created_at", new Date().toISOString().slice(0, 16));

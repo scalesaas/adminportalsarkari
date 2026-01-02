@@ -26,7 +26,7 @@ export default function Login({
       return redirect('/login?message=Could not authenticate user')
     }
 
-    return redirect('/')
+    return redirect('/dashboard')
   }
 
  
@@ -122,20 +122,20 @@ export default function Login({
         <button className="bg-green-700 rounded-md px-4 py-2 text-foreground mb-2">
           Sign In
         </button>
-        <button
+        {/* <button
           formAction={signUp}
           className="border border-foreground/20 rounded-md px-4 py-2 text-foreground mb-2"
         >
           Sign Up
-        </button>
+        </button> */}
         {searchParams?.message && (
           <p className="mt-4 p-4 bg-foreground/10 text-foreground text-center">
             {searchParams.message}
           </p>
         )}
       </form>
-      <p className="my-4 text-sm text-gray-400 text-center">or continue with</p>
-      <Loginform/>
+      {/* <p className="my-4 text-sm text-gray-400 text-center">or continue with</p> */}
+      {/* <Loginform/> */}
     </div>
    </div>
   )
